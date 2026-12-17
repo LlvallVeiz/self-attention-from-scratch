@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "self-attention-from-scratch"
+version = "0.1.0"
+description = "Scaled dot-product self-attention from first principles: Q/K/V projections, causal and padding masks, hand-derived backward pass, needle-retrieval demo. numpy only."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["numpy"]
+
+[tool.setuptools]
+packages = ["attention_lab"]

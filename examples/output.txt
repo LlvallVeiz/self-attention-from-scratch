@@ -1,0 +1,40 @@
+== gradient check (manual backward vs central finite differences) ==
+  layer: d_model=8, heads=2, batch=2, seq=5, causal+padding mask
+  checked 368 scalar gradients, eps=1e-06
+    dL/dWq   max_abs_err=1.529e-09
+    dL/dbq   max_abs_err=1.034e-09
+    dL/dWk   max_abs_err=1.405e-09
+    dL/dbk   max_abs_err=8.882e-10
+    dL/dWv   max_abs_err=1.431e-09
+    dL/dbv   max_abs_err=1.109e-09
+    dL/dWo   max_abs_err=7.078e-10
+    dL/dbo   max_abs_err=4.552e-10
+    dL/dX    max_abs_err=1.673e-09
+  overall max_abs_err=1.673e-09
+
+== needle retrieval: learn to copy the value stored under a key ==
+  model: 1 attention layer (d_model=8, heads=1) + scalar readout, 297 parameters
+  data: 512 train / 512 test sequences, 5 memory slots + 1 query
+  epoch    1  train MSE=0.576111
+  epoch   50  train MSE=0.168466
+  epoch  100  train MSE=0.013880
+  epoch  150  train MSE=0.002286
+  epoch  200  train MSE=0.001163
+  epoch  250  train MSE=0.000735
+  epoch  300  train MSE=0.000515
+  epoch  350  train MSE=0.000385
+  epoch  400  train MSE=0.000300
+  final train MSE=0.000299  test MSE=0.000341  (predicting 0 gives 0.3386)
+  query attention on the correct slot: mean weight=0.503 (chance=0.167), argmax correct 100.0% of test sequences
+
+== attention weights for one test sequence ==
+  query asks for key 2, stored in slot 1; true value=-0.618, predicted=-0.610
+       slot0  slot1  slot2  slot3  slot4  query
+slot0 @ 1.00   0.00   0.00   0.00   0.00   0.00
+slot1   0.03 @ 0.97   0.00   0.00   0.00   0.00
+slot2   0.02   0.02 @ 0.96   0.00   0.00   0.00
+slot3   0.02   0.02   0.01 @ 0.96   0.00   0.00
+slot4   0.01   0.01   0.01   0.01 @ 0.96   0.00
+query   0.01 + 0.51   0.01   0.01   0.00 = 0.46
+  read the last row: the largest weight sits on the matching slot,
+  and every row is causal (no weight above the diagonal).
